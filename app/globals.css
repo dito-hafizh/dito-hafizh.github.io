@@ -1,97 +1,142 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-  --background: #020606;
-  --foreground: #ffffff;
-  --accent: #139226;
-  --accent-secondary: #34AC4C;
-  --card-bg: rgba(255, 255, 255, 0.04);
-  --card-border: rgba(255, 255, 255, 0.08);
+  --canvas: #ffffff;
+  --ink: #18181b;
+  --muted: #71717a;
+  --hairline: #e4e4e7;
+  --surface: #f4f4f5;
+  --surface-hover: #e4e4e7;
 }
 
-@theme {
-  --spacing-mobile: 8px;
-  --spacing-desktop: 1.25rem;
-
-  --spacing-section: 2.5rem;
-  --spacing-section-md: 4rem;
-
-  --spacing-content: 0.75rem;
-  --spacing-content-sm: 0.375rem;
-
-  --text-constant-lg: 40px;
-  --text-constant-md: 24px;
-  --text-constant-sm: 14px;
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-accent-secondary: var(--accent-secondary);
-  
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+.dark {
+  --canvas: #111111;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --hairline: #27272a;
+  --surface: #1c1c1e;
+  --surface-hover: #27272a;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+  background-color: var(--canvas);
+  color: var(--ink);
 }
 
-@media (min-width: 768px) {
-  html {
-    scroll-padding-top: 80px;
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+::selection {
+  background-color: #18181b;
+  color: #ffffff;
+}
+
+.dark ::selection {
+  background-color: #f4f4f5;
+  color: #111111;
+}
+
+/* Editorial link underline style */
+.editorial-link {
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition:
+    text-decoration-color 150ms ease,
+    color 150ms ease;
+}
+
+.editorial-link:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* Streaming cursor for Ask My CV */
+@keyframes blink-cursor {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
   }
 }
 
-@layer components {
-  .bento-card, .card-standard {
-    @apply bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-3xl p-6 text-left overflow-hidden flex flex-col gap-4 transition-all duration-500 hover:border-accent/40 hover:bg-white/[0.07] hover:shadow-[0_20px_50px_rgba(0,0,0,0.5),0_0_30px_rgba(19,146,38,0.1)];
-    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-accent-secondary;
-  }
-
-  .btn-primary {
-    @apply bg-accent hover:bg-accent-secondary text-white font-bold py-2 px-6 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(19,146,38,0.3)] hover:shadow-[0_0_25px_rgba(52,172,76,0.5)];
-  }
+.streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  vertical-align: -0.15em;
+  margin-left: 2px;
+  background-color: var(--ink);
+  animation: blink-cursor 0.8s step-end infinite;
 }
 
-/* Background Glows */
-.bg-glow {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
+/* Clean Print / PDF stylesheet */
+@media print {
+  :root,
+  .dark {
+    --canvas: #ffffff !important;
+    --ink: #18181b !important;
+    --muted: #52525b !important;
+    --hairline: #e4e4e7 !important;
+    --surface: #f4f4f5 !important;
+    --surface-hover: #f4f4f5 !important;
+  }
 
-.glow-1 {
-  position: absolute;
-  top: -10%;
-  right: -10%;
-  width: 50%;
-  height: 50%;
-  background: radial-gradient(circle, rgba(19, 146, 38, 0.15) 0%, transparent 70%);
-  filter: blur(100px);
-}
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
 
-.glow-2 {
-  position: absolute;
-  bottom: -10%;
-  left: -10%;
-  width: 60%;
-  height: 60%;
-  background: radial-gradient(circle, rgba(52, 172, 76, 0.1) 0%, transparent 70%);
-  filter: blur(120px);
+  html,
+  body {
+    background: #ffffff !important;
+    color: #18181b !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
 }

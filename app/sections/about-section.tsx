@@ -1,95 +1,76 @@
 'use client';
 
 import { ME } from '@/data';
-import Link from 'next/link';
-import { FaGithub, FaLinkedin, FaMedium } from 'react-icons/fa';
-import { HiOutlineUser } from 'react-icons/hi';
-import { Reveal } from '@/ui/reveal';
-import { motion } from 'framer-motion';
-
+import AskMyCv from '@/ui/ask-my-cv';
 import ProfilePic from '@/ui/profile-pic';
+import Link from 'next/link';
 
 export default function AboutSection() {
-  return (
-    <div className="grid grid-cols-1 gap-4 md:gap-6 h-full">
-      <Reveal delay={0.1} width="100%">
-        <motion.div 
-          whileHover={{ y: -5 }}
-          className="bento-card bg-gradient-to-br from-white/[0.05] to-transparent h-full"
-        >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-2 bg-accent/10 rounded-lg">
-              <HiOutlineUser className="text-2xl text-accent" />
-            </div>
-            <h2 className="text-2xl font-bold text-white">Profile</h2>
-          </div>
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-            <motion.div 
-              whileHover={{ scale: 1.05, rotate: -2 }}
-              className="cursor-pointer"
-            >
-              <ProfilePic
-                className="h-32 w-32 rounded-3xl object-contain border border-white/10 shadow-2xl"
-                width={128}
-                height={128}
-              />
-            </motion.div>
-            <div className="flex flex-col text-center md:text-left">
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-2">
-                {ME.name}
-              </h1>
-              <h2 className="text-xl md:text-2xl font-bold text-accent">
-                {ME.profession}
-              </h2>
-              <p className="text-gray-400 mt-4 leading-relaxed max-w-2xl">
-                {ME.description}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      </Reveal>
-    </div>
-  );
-}
+  const contactLinks = [
+    { label: ME.email, href: `mailto:${ME.email}`, external: false },
+    {
+      label: ME.phone,
+      href: `tel:${ME.phone.replace(/\s+/g, '')}`,
+      external: false,
+    },
+    { label: 'GitHub', href: ME.github, external: true },
+    { label: 'LinkedIn', href: ME.linkedin, external: true },
+    { label: 'Medium', href: ME.medium, external: true },
+  ];
 
-export function ContactCard() {
   return (
-    <Reveal delay={0.5} width="100%">
-      <motion.div 
-        whileHover={{ y: -5 }}
-        className="bento-card h-full flex flex-col justify-between"
-      >
-        <div className="space-y-4">
-          <p className="text-accent font-bold tracking-widest uppercase text-[10px]">Reach Out</p>
-          <div className="space-y-2">
-            <h3 className="text-lg font-bold text-white truncate">{ME.email}</h3>
-            <h3 className="text-md font-medium text-gray-400">{ME.city}, {ME.country}</h3>
-          </div>
+    <section id="about" className="print-break-avoid">
+      {/* Header Row: Avatar + Name/Role/Location */}
+      <div className="flex items-center gap-5">
+        <ProfilePic
+          width={76}
+          height={76}
+          className="h-[72px] w-[72px] shrink-0 rounded-full border border-hairline object-cover sm:h-[76px] sm:w-[76px]"
+        />
+        <div className="min-w-0">
+          <h1 className="text-[22px] leading-snug font-semibold tracking-tight text-ink sm:text-[24px]">
+            {ME.name}
+          </h1>
+          <p className="text-[15px] text-muted">
+            {ME.profession}
+            <span className="mx-1.5 text-hairline">·</span>
+            <span>
+              {ME.city}, {ME.country}
+            </span>
+          </p>
         </div>
-        
-        <div className="flex flex-row gap-3 mt-8">
-          {[
-            { icon: FaLinkedin, href: ME.linkedin },
-            { icon: FaGithub, href: ME.github },
-            { icon: FaMedium, href: ME.medium }
-          ].map((social, index) => (
-            <motion.div
-              key={index}
-              whileHover={{ y: -5, scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <Link 
-                href={social.href} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="p-3 bg-white/5 rounded-2xl block hover:text-accent transition-all border border-white/5 hover:border-accent/20"
-              >
-                <social.icon className="text-xl" />
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </motion.div>
-    </Reveal>
+      </div>
+
+      {/* Contact & Social Links */}
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted">
+        {contactLinks.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+            className="editorial-link inline-flex items-center gap-0.5 hover:text-ink"
+          >
+            <span>{item.label}</span>
+            {item.external && (
+              <span className="text-[11px] text-muted" aria-hidden="true">
+                ↗
+              </span>
+            )}
+          </Link>
+        ))}
+      </div>
+
+      {/* About / Bio Copy (Verbatim) */}
+      <div className="mt-8">
+        <h2 className="mb-2.5 text-[13px] font-medium text-ink">About</h2>
+        <p className="text-[15px] leading-[1.65] text-muted">
+          {ME.description}
+        </p>
+
+        {/* Interactive Ask My CV Prompt Pills */}
+        <AskMyCv />
+      </div>
+    </section>
   );
 }
