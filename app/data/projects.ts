@@ -9,10 +9,11 @@ export const PROJECTS: Project[] = [
     logo: '/cropslab_logo.png',
   },
   {
-    name: 'Virtual Vows',
+    name: 'MoonshotCraft',
     stacks: ['Golang', 'Next.js', 'Google Cloud'],
-    description: 'An eco-friendly digital wedding invitation platform featuring real-time RSVP tracking, WhatsApp integration, and a digital guestbook for modern guest list management.',
-    link: 'https://virtualvowsapp.com',
-    logo: '/virtualvows_logo.svg',
+    description:
+      'Software and SaaS studio engineering accessible, high-performance digital tools and products, including VirtualVows and LocalOrCloud.',
+    link: 'https://www.moonshotcraft.com',
+    logo: '/moonshotcraft_logo.svg',
   },
 ];
