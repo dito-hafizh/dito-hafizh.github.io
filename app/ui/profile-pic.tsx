@@ -7,16 +7,17 @@ type Props = {
 };
 
 export default function ProfilePic({
-  width = 120,
-  height = 120,
-  className = 'h-30 w-30 rounded-full object-contain',
+  width = 72,
+  height = 72,
+  className = 'h-[72px] w-[72px] rounded-full object-cover border border-hairline',
 }: Props) {
   return (
     <Image
       src="/profile.webp"
-      alt="Profile Picture"
+      alt="Dito Hafizh"
       width={width}
       height={height}
+      priority
       className={className}
     />
   );

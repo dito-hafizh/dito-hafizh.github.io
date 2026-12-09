@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, useAnimation, useInView } from 'framer-motion';
-import React, { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import React from 'react';
 
 interface Props {
   children: React.ReactNode;
@@ -10,37 +10,25 @@ interface Props {
   y?: number;
 }
 
-export const Reveal = ({ children, width = 'fit-content', delay = 0.25, y = 30 }: Props) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  const mainControls = useAnimation();
-
-  useEffect(() => {
-    if (isInView) {
-      mainControls.start('visible');
-    }
-  }, [isInView, mainControls]);
-
+export const Reveal = ({
+  children,
+  width = '100%',
+  delay = 0,
+  y = 8,
+}: Props) => {
   return (
-    <div ref={ref} style={{ position: 'relative', width, overflow: 'visible' }}>
-      <motion.div
-        variants={{
-          hidden: { opacity: 0, y: y },
-          visible: { opacity: 1, y: 0 },
-        }}
-        initial="hidden"
-        animate={mainControls}
-        transition={{ 
-          type: "spring",
-          damping: 20,
-          stiffness: 100,
-          delay: delay,
-          duration: 0.6
-        }}
-      >
-        {children}
-      </motion.div>
-    </div>
+    <motion.div
+      style={{ width }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{
+        duration: 0.35,
+        delay,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      {children}
+    </motion.div>
   );
 };

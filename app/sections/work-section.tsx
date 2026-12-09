@@ -1,71 +1,215 @@
 'use client';
 
-import { WORKS } from '@/data';
+import {
+  EXPERIENCE_CATEGORIES,
+  getFlattenedExperiences,
+  getLocationLabel,
+  type ExperienceCategory,
+} from '@/lib/cv-insights';
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
-import { HiOutlineOfficeBuilding } from 'react-icons/hi';
-import { Reveal } from '@/ui/reveal';
-import { motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
+import { HiOutlineChevronDown } from 'react-icons/hi';
 
 export default function WorkSection() {
+  const experiences = useMemo(() => getFlattenedExperiences(), []);
+  const [selectedCategory, setSelectedCategory] =
+    useState<ExperienceCategory>('All');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() =>
+    experiences[0] ? { [experiences[0].id]: true } : {}
+  );
+
+  const allExpanded =
+    experiences.length > 0 && experiences.every((item) => expandedIds[item.id]);
+
+  const toggleRow = (id: string) => {
+    setExpandedIds((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const toggleAll = () => {
+    if (allExpanded) {
+      setExpandedIds({});
+    } else {
+      const next: Record<string, boolean> = {};
+      experiences.forEach((item) => {
+        next[item.id] = true;
+      });
+      setExpandedIds(next);
+    }
+  };
+
   return (
-    <div className="h-full">
-      <Reveal width="100%" y={10}>
-        <motion.div 
-          whileHover={{ y: -5 }}
-          className="bento-card h-full"
+    <section id="work" className="border-t border-hairline pt-12 sm:pt-14 print:pt-6">
+      {/* Section Header + Expand All Toggle */}
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="text-[13px] font-medium text-ink">Work Experience</h2>
+        <button
+          type="button"
+          onClick={toggleAll}
+          className="no-print cursor-pointer font-mono text-[11px] text-muted transition-colors hover:text-ink"
         >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-2 bg-accent/10 rounded-lg">
-              <HiOutlineOfficeBuilding className="text-2xl text-accent" />
-            </div>
-            <h2 className="text-2xl font-bold text-white">Experience</h2>
-          </div>
+          {allExpanded ? 'Collapse all' : 'Expand all'}
+        </button>
+      </div>
 
-          <div className="space-y-8 relative before:absolute before:left-[19px] before:top-2 before:bottom-2 before:w-px before:bg-white/10">
-            {WORKS.map((work) => (
-              <div key={work.company} className="relative pl-12">
-                <div className="absolute left-0 top-1.5 w-10 h-10 bg-[#0A0A0A] border border-white/10 rounded-full flex items-center justify-center z-10 shadow-xl">
-                  <div className="w-2 h-2 bg-accent rounded-full animate-pulse" />
-                </div>
-                
-                <div className="flex flex-col gap-1 mb-4">
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    {work.link ? (
-                      <Link href={work.link} target="_blank" className="hover:text-accent transition-colors">
-                        {work.company}
-                      </Link>
-                    ) : (
-                      work.company
-                    )}
-                  </h3>
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">
-                    {[work.city, work.country].filter(Boolean).join(', ')}
-                  </p>
-                </div>
+      {/* Role Perspective Filter Pills */}
+      <div
+        role="group"
+        aria-label="Filter experience by perspective"
+        className="no-print mb-7 flex flex-wrap items-center gap-1.5"
+      >
+        {EXPERIENCE_CATEGORIES.map((category) => {
+          const isActive = selectedCategory === category;
+          return (
+            <button
+              key={category}
+              type="button"
+              onClick={() => setSelectedCategory(category)}
+              aria-pressed={isActive}
+              className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+                isActive
+                  ? 'bg-ink text-canvas'
+                  : 'bg-surface text-muted hover:bg-surface-hover hover:text-ink'
+              }`}
+            >
+              {category}
+            </button>
+          );
+        })}
+      </div>
 
-                <div className="space-y-6">
-                  {work.positions.map((position) => (
-                    <div 
-                      key={position.position} 
-                      className="group"
-                    >
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-1 mb-2">
-                        <h4 className="text-md font-bold text-gray-200 group-hover:text-accent transition-colors">{position.position}</h4>
-                        <span className="text-[10px] font-bold px-2 py-1 bg-white/5 rounded-md text-accent border border-accent/20 whitespace-nowrap w-fit">
-                          {position.startDate} — {position.endDate}
-                        </span>
-                      </div>
-                      <p className="text-sm text-gray-400 leading-relaxed">
-                        {position.description}
-                      </p>
+      {/* 2-Column Read.cv Experience Rows */}
+      <div className="space-y-6">
+        {experiences.map((item) => {
+          const isMatch =
+            selectedCategory === 'All' ||
+            item.categories.includes(selectedCategory);
+          const isExpanded = Boolean(expandedIds[item.id]);
+          const location = getLocationLabel(item.city, item.country);
+
+          return (
+            <article
+              key={item.id}
+              className={`print-break-avoid group grid grid-cols-1 gap-y-1 transition-opacity duration-200 sm:grid-cols-[140px_1fr] sm:gap-x-6 print:grid-cols-[140px_1fr] print:gap-x-6 print:opacity-100 ${
+                isMatch ? 'opacity-100' : 'opacity-40'
+              }`}
+            >
+              {/* Left Column: Monospace Date Range */}
+              <div className="pt-[2px] font-mono text-[12px] text-muted tabular-nums">
+                {item.position.startDate} — {item.position.endDate}
+              </div>
+
+              {/* Right Column: Role, Company & Expandable Details */}
+              <div className="min-w-0">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
+                  onClick={() => toggleRow(item.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleRow(item.id);
+                    }
+                  }}
+                  className="-mx-2.5 -my-1.5 cursor-pointer rounded-xl px-2.5 py-1.5 transition-colors hover:bg-surface/70 print:mx-0 print:my-0 print:p-0"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] leading-snug font-medium text-ink">
+                        <span>{item.position.position}</span>
+                        <span className="font-normal text-muted"> at </span>
+                        {item.link ? (
+                          <Link
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="editorial-link inline-flex items-baseline gap-0.5 font-medium text-ink"
+                          >
+                            <span>{item.company}</span>
+                            <span
+                              className="text-[11px] text-muted"
+                              aria-hidden="true"
+                            >
+                              ↗
+                            </span>
+                          </Link>
+                        ) : (
+                          <span>{item.company}</span>
+                        )}
+                      </h3>
+                      {location && (
+                        <p className="mt-0.5 text-[13px] text-muted">
+                          {location}
+                        </p>
+                      )}
                     </div>
-                  ))}
+
+                    <span
+                      aria-hidden="true"
+                      className={`no-print mt-1 shrink-0 text-muted transition-transform duration-200 group-hover:text-ink ${
+                        isExpanded ? 'rotate-180' : ''
+                      }`}
+                    >
+                      <HiOutlineChevronDown className="h-4 w-4" />
+                    </span>
+                  </div>
+
+                  {/* Collapsed Single-Line Preview */}
+                  {!isExpanded && (
+                    <p className="no-print mt-1.5 line-clamp-1 text-[14px] text-muted/85">
+                      {item.position.description}
+                    </p>
+                  )}
+
+                  {/* Expanded Full Details */}
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="no-print overflow-hidden"
+                      >
+                        <div className="pt-2.5">
+                          <p className="text-[14.5px] leading-[1.65] text-muted">
+                            {item.position.description}
+                          </p>
+
+                          {item.inferredTags.length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {item.inferredTags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="rounded-md bg-surface px-2 py-0.5 font-mono text-[11px] text-muted"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Always show full verbatim copy when printing */}
+                  <div className="print-only hidden pt-1.5">
+                    <p className="text-[10pt] leading-relaxed text-muted">
+                      {item.position.description}
+                    </p>
+                  </div>
                 </div>
               </div>
-            ))}
-          </div>
-        </motion.div>
-      </Reveal>
-    </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }

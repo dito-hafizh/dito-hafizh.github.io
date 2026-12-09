@@ -1,18 +1,24 @@
+import { ThemeProvider } from '@/context/theme-context';
+import { ME } from '@/data';
+import Footer from '@/layout/footer';
 import Navbar from '@/layout/navbar';
-import ProfilePic from '@/ui/profile-pic';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
-import Footer from './layout/footer';
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: './fonts/inter-latin.woff2',
   display: 'swap',
   variable: '--font-inter',
-  weight: ['400', '700'],
+  weight: '400 700',
 });
 
-import { ME } from '@/data';
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
+  display: 'swap',
+  variable: '--font-jetbrains-mono',
+  weight: '400 500',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://dito-hafizh.github.io'),
@@ -73,25 +79,39 @@ export const metadata: Metadata = {
   },
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('moon-civi-theme');
+    if (saved === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${inter.variable} min-h-screen items-center justify-center antialiased bg-background text-foreground`}
-      >
-        <div className="bg-glow">
-          <div className="glow-1"></div>
-          <div className="glow-2"></div>
-        </div>
-        <Navbar />
-        <main className="mt-section md:mt-section-md px-4 mx-auto w-full max-w-7xl md:px-8">
-          {children}
-          <Footer />
-        </main>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <ThemeProvider>
+          <Navbar />
+          <main className="mx-auto w-full max-w-[680px] px-5 pt-10 pb-24 sm:px-6 sm:pt-14 print:max-w-none print:px-0 print:py-0">
+            {children}
+            <Footer />
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   );

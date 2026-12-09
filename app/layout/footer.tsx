@@ -1,16 +1,52 @@
+import { ME } from '@/data';
+import Link from 'next/link';
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  
+
   return (
-    <footer id="footer" className="mt-4 pb-12 pt-8 border-t border-white/5 w-full">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-        <div className="text-gray-500 text-sm font-medium tracking-wide">
-          © <span suppressHydrationWarning>{currentYear}</span> <span className="text-white">Dito Hafizh</span>. All rights reserved.
+    <footer
+      id="footer"
+      className="mt-16 border-t border-hairline pt-8 text-[13px] text-muted print:mt-8 print:pt-4"
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          © <span suppressHydrationWarning>{currentYear}</span>{' '}
+          <span className="font-medium text-ink">{ME.name}</span>
+          {' · '}
+          {ME.city}, {ME.country}
         </div>
-        <div className="flex items-center gap-2 text-gray-500 text-sm font-medium tracking-wide">
-          <span>Crafted with</span>
-          <span className="text-accent">❤️</span>
-          <span>in Surabaya</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href={ME.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="editorial-link hover:text-ink"
+          >
+            GitHub
+          </Link>
+          <Link
+            href={ME.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="editorial-link hover:text-ink"
+          >
+            LinkedIn
+          </Link>
+          <Link
+            href={ME.medium}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="editorial-link hover:text-ink"
+          >
+            Medium
+          </Link>
+          <Link
+            href={`mailto:${ME.email}`}
+            className="editorial-link hover:text-ink"
+          >
+            Email
+          </Link>
         </div>
       </div>
     </footer>
