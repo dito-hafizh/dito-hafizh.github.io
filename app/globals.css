@@ -32,9 +32,15 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: 96px;
   background-color: var(--canvas);
   color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 72px;
+  }
 }
 
 body {
