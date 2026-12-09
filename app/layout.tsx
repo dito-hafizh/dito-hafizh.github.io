@@ -3,21 +3,21 @@ import { ME } from '@/data';
 import Footer from '@/layout/footer';
 import Navbar from '@/layout/navbar';
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: './fonts/inter-latin.woff2',
   display: 'swap',
   variable: '--font-inter',
-  weight: ['400', '500', '600', '700'],
+  weight: '400 700',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
   display: 'swap',
   variable: '--font-jetbrains-mono',
-  weight: ['400', '500'],
+  weight: '400 500',
 });
 
 export const metadata: Metadata = {
