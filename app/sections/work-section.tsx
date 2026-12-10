@@ -19,8 +19,19 @@ export default function WorkSection() {
     experiences[0] ? { [experiences[0].id]: true } : {}
   );
 
+  const filteredExperiences = useMemo(
+    () =>
+      selectedCategory === 'All'
+        ? experiences
+        : experiences.filter((item) =>
+            item.categories.includes(selectedCategory)
+          ),
+    [experiences, selectedCategory]
+  );
+
   const allExpanded =
-    experiences.length > 0 && experiences.every((item) => expandedIds[item.id]);
+    filteredExperiences.length > 0 &&
+    filteredExperiences.every((item) => expandedIds[item.id]);
 
   const toggleRow = (id: string) => {
     setExpandedIds((prev) => ({
@@ -31,13 +42,21 @@ export default function WorkSection() {
 
   const toggleAll = () => {
     if (allExpanded) {
-      setExpandedIds({});
-    } else {
-      const next: Record<string, boolean> = {};
-      experiences.forEach((item) => {
-        next[item.id] = true;
+      setExpandedIds((prev) => {
+        const next = { ...prev };
+        filteredExperiences.forEach((item) => {
+          delete next[item.id];
+        });
+        return next;
       });
-      setExpandedIds(next);
+    } else {
+      setExpandedIds((prev) => {
+        const next = { ...prev };
+        filteredExperiences.forEach((item) => {
+          next[item.id] = true;
+        });
+        return next;
+      });
     }
   };
 
@@ -82,7 +101,7 @@ export default function WorkSection() {
       </div>
 
       {/* 2-Column Read.cv Experience Rows */}
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         {experiences.map((item) => {
           const isMatch =
             selectedCategory === 'All' ||
@@ -93,8 +112,8 @@ export default function WorkSection() {
           return (
             <article
               key={item.id}
-              className={`print-break-avoid group grid grid-cols-1 gap-y-1 transition-opacity duration-200 sm:grid-cols-[140px_1fr] sm:gap-x-6 print:grid-cols-[140px_1fr] print:gap-x-6 print:opacity-100 ${
-                isMatch ? 'opacity-100' : 'opacity-40'
+              className={`print-break-avoid group grid-cols-1 gap-y-1 sm:grid-cols-[140px_1fr] sm:gap-x-6 print:grid print:grid-cols-[140px_1fr] print:gap-x-6 ${
+                isMatch ? 'grid' : 'hidden'
               }`}
             >
               {/* Left Column: Monospace Date Range */}
